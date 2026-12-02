@@ -1,0 +1,18 @@
+LOOPIT NATIVE SOURCE IMPORT — SNOWY FOREST TIMBER ADVENTURE V1
+
+SOURCE ZIP:
+https://github.com/tarodeyi/Purrfect-Scratch/archive/refs/heads/snowy-forest-module-v1.zip
+
+ENTRY FILE INSIDE ZIP:
+snowy-forest-module-v1/index.html
+
+Download and extract the actual ZIP. Import the exact extracted index.html as a NEW native HTML5 mini-game project.
+
+STRICT:
+- No iframe, webview, remote page embedding or ZIP preview.
+- Do not recreate from text or replace with placeholder content.
+- Preserve all HTML, CSS, JavaScript, Canvas drawing, pointer/touch event handling, state transitions, scoring and localStorage save behavior.
+- No external dependencies or build step.
+- Keep the mobile-responsive layout and English UI.
+- Verify tree selection, axe drag validation, wedge/rope fall plan, saw strokes, timber sorting, results and retry.
+- Create an unpublished draft. Do not publish automatically.
