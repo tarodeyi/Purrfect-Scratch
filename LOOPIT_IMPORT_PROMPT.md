@@ -1,23 +1,45 @@
-# Loopit Import Prompt — PURRFECT COZY v2.2
+# Loopit Import Prompt — 午后猫爪屋 v2.2 (Collar Upgrade)
 
-Import the existing game from this immutable GitHub source:
+Import the existing public GitHub game source as a NEW Loopit project draft. This is a source-code import, NOT a request to recreate the game.
 
-`https://raw.githubusercontent.com/tarodeyi/Purrfect-Scratch/b8f121cf96a3cfc4e35111d51775807968b8602b/purrfect-cozy/index.html`
+Source repository:
+https://github.com/tarodeyi/Purrfect-Scratch
 
-Repository branch: `purrfect-cozy-v2.2`
-Pinned source commit: `b8f121cf96a3cfc4e35111d51775807968b8602b`
+Source directory:
+https://github.com/tarodeyi/Purrfect-Scratch/tree/b8f121cf96a3cfc4e35111d51775807968b8602b/purrfect-cozy
 
-Use the actual source files in the same directory and preserve every relative path. This is a multi-file ES-module project, not a standalone HTML file. Retrieve `src/`, `vendor/`, and `assets/` exactly as committed. The `index.html` import map resolves `three` to `./vendor/three.module.js`; do not replace it with a different Three.js version or a CDN.
+ZIP archive:
+https://github.com/tarodeyi/Purrfect-Scratch/archive/b8f121cf96a3cfc4e35111d51775807968b8602b.zip
 
-Requirements:
-1. Import the actual source; do not recreate or rewrite the game.
-2. Preserve `src/main.mjs`, `room.mjs`, `cat.mjs`, `toys.mjs`, `closeup.mjs`, `materials.mjs`, `sound.mjs`, `rules.mjs`, `kit.mjs`, `style.css`, both original PNG assets, and both local Three.js vendor files.
-3. Preserve the six-collar progression, all nine material interactions, autonomous cat behaviors, room navigation, scratching controls, purr progression, audio controls, and local save behavior.
-4. Preserve the existing Chinese player-facing text and the portrait/mobile layout. Do not translate or alter UI copy unless explicitly requested.
-5. Keep the original localStorage key `purrfect-cozy-v2`; do not overwrite or migrate the v1 key without explicit approval.
-6. Do not change gameplay, progression thresholds, toy counts, interaction rules, or sound behavior during import.
-7. Create an unpublished playable draft only. Do not publish automatically.
-8. Verify the start button, room rendering, cat movement, toy selection, all nine close-up materials, paw interaction, collar upgrades, audio settings, and refresh persistence.
-9. If any file cannot be retrieved or any module fails, report the exact path and error. Do not substitute generated assets or code.
+Exact ZIP:
+https://github.com/tarodeyi/Purrfect-Scratch/archive/b8f121cf96a3cfc4e35111d51775807968b8602b.zip
 
-Import all dependencies from the pinned commit above so the project remains reproducible.
+Entry:
+https://raw.githubusercontent.com/tarodeyi/Purrfect-Scratch/b8f121cf96a3cfc4e35111d51775807968b8602b/purrfect-cozy/index.html
+
+README:
+https://raw.githubusercontent.com/tarodeyi/Purrfect-Scratch/b8f121cf96a3cfc4e35111d51775807968b8602b/purrfect-cozy/README.md
+
+Import procedure:
+1. Fetch and extract the ZIP archive. The archive contains the repository; import the complete `purrfect-cozy/` directory as one project folder.
+2. Use `purrfect-cozy/index.html` as the entry file.
+3. Read `purrfect-cozy/README.md` before launching.
+4. Preserve every relative path and import the complete `src/`, `assets/`, and `vendor/` directories. This is a multi-file ES-module project, not a standalone HTML file.
+5. Keep the local Three.js modules in `vendor/`; do not replace them with a CDN or a different version.
+6. Preserve the original Chinese player-facing text, visual design, 3D scene, cat behavior, room interactions, all nine material interactions, sound design, collar progression, and local save behavior.
+7. Do not rewrite, simplify, translate, redesign, or regenerate any source or asset. Do not replace missing files with placeholders.
+8. Create a new unpublished playable Loopit draft. Do not publish automatically and do not modify the GitHub source.
+
+Runtime note:
+The game uses ES modules and local assets. If Loopit's preview cannot load the project directly from file URLs, configure its normal local project server/bundling process while preserving the original file structure and module paths. Do not convert the game into an iframe.
+
+Verification:
+- Confirm the cover/start interaction and room rendering.
+- Test cat movement and autonomous behavior.
+- Test toy selection and all nine close-up materials.
+- Test paw interaction, collar upgrades, sound controls, and refresh persistence.
+- Check browser console for missing modules, missing assets, and JavaScript errors.
+
+If any file cannot be fetched or any feature cannot be verified, report the exact path or feature and the actual error. Never claim successful import or testing without performing it.
+
+Pinned source revision: b8f121cf96a3cfc4e35111d51775807968b8602b
