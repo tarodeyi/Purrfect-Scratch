@@ -50,3 +50,5 @@ jobs:
           fi
           git commit -m "Extract Loopit-ready cat paw house source [skip ci]"
           git push origin HEAD:loopit-import-afternoon-cat-paw-house-v1
+
+# Trigger extraction for the already-uploaded ZIP.
