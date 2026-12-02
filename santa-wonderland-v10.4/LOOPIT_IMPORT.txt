@@ -1,0 +1,20 @@
+LOOPIT IMPORT — SANTA, PLEASE VISIT! V10.4
+
+GITHUB SOURCE ARCHIVE:
+https://github.com/tarodeyi/Purrfect-Scratch/archive/refs/heads/santa-wonderland-v10.4.zip
+
+SOURCE ENTRY INSIDE ARCHIVE:
+santa-wonderland-v10.4/index.html
+
+Import the actual GitHub ZIP archive. Extract it and identify the exact nested index.html path above as the native HTML5 application entry point. Import that extracted source into a NEW playable project.
+
+STRICT REQUIREMENTS:
+- Do not use an iframe, webview, remote webpage embed, or ZIP preview.
+- Do not recreate the game from its description.
+- Do not replace the source with a mockup or placeholder.
+- Preserve all embedded HTML, CSS, JavaScript, Canvas 2D rendering, six regions, six mini-games, game state, mouse/touch controls, keyboard controls, localStorage persistence, inventory, challenge rewards, and manual Santa summoning.
+- Keep the project self-contained; it has no build step or external dependencies.
+- Adapt only host-level viewport/input compatibility if required. Do not change game rules or interaction geometry.
+- Create a new unpublished playable draft. Do not publish automatically.
+
+After import, verify that all six mini-games can be entered and completed, and that mouse/touch drag operations work in the Loopit runtime.
