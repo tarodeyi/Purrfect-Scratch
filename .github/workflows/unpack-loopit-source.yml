@@ -1,0 +1,52 @@
+name: Extract Loopit game source
+
+on:
+  push:
+    branches:
+      - loopit-import-afternoon-cat-paw-house-v1
+    paths:
+      - 'afternoon-cat-paw-house-v1.zip'
+      - '.github/workflows/unpack-loopit-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-game:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out import branch
+        uses: actions/checkout@v4
+        with:
+          ref: loopit-import-afternoon-cat-paw-house-v1
+          fetch-depth: 0
+
+      - name: Extract and validate the game
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/loopit-source afternoon-cat-paw-house
+          mkdir -p /tmp/loopit-source
+          unzip -q afternoon-cat-paw-house-v1.zip -d /tmp/loopit-source
+          test -f /tmp/loopit-source/afternoon-cat-paw-house/index.html
+          test -f /tmp/loopit-source/afternoon-cat-paw-house/src/cottage.js
+          test -d /tmp/loopit-source/afternoon-cat-paw-house/assets
+          cp -a /tmp/loopit-source/afternoon-cat-paw-house ./afternoon-cat-paw-house
+          test -f afternoon-cat-paw-house/index.html
+          echo "Extracted source files:"
+          find afternoon-cat-paw-house -type f | sort
+
+      - name: Commit extracted source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add afternoon-cat-paw-house
+          if git diff --cached --quiet; then
+            echo "No extracted source changes."
+            exit 0
+          fi
+          git commit -m "Extract Loopit-ready cat paw house source [skip ci]"
+          git push origin HEAD:loopit-import-afternoon-cat-paw-house-v1
