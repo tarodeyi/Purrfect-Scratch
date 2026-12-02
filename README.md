@@ -1,14 +1,19 @@
-# PURRFECT SCRATCH 4.0
+# PURRFECT SCRATCH 4.4.1 — Start Interaction Fix
 
-A cozy cat ASMR browser game. Open `index.html` in a modern browser or serve this directory as a static site. No build step or external dependencies are required. The original HTML contains the CSS, JavaScript, rendering and procedural audio.
+## Run
+1. Extract the ZIP.
+2. Open `index.html` in Chrome or Edge.
+3. Press or tap the large **START** button.
 
-## Controls
-- Press START to enable audio and enter the room.
-- Tap the floor or use WASD / arrow keys to move; select a material to approach it.
-- Drag on the material to interact. Room returns to exploration; Reset restores the current material; Sound opens audio settings.
+## What changed
+- Hardened the cover screen stacking and pointer hit-testing.
+- Added pointer-up handling for touch devices, click handling for mouse, and keyboard Enter/Space support.
+- Prevented duplicate starts when pointer-up is followed by a synthetic click.
+- Re-enables START when returning to the cover.
+- Added a visible error panel for JavaScript startup failures instead of leaving a silent, unresponsive cover.
 
-## Import contract
-Import the actual `index.html` without recreating the game. Preserve its relative paths, embedded code, rendering, nine material interactions, regeneration, happiness, audio and local storage. Adapt only necessary host layout/input compatibility for portrait 400 × 580 and 375 × 812. Preserve English player-facing copy. Use a pinned Git commit when available. If source access fails, report it rather than generating a substitute. Do not publish automatically.
-
-## Limitations
-The game is a prototype with procedural cat audio and a software-rendering fallback. Hardware WebGL and Loopit host compatibility need verification in the target environment. The source is preserved byte-for-byte from the local v4 HTML; this packaging does not modify gameplay.
+## Verification
+- Tested in headless Chromium with WebGL enabled: START enters the room and shows room controls.
+- Tested in headless Chromium with WebGL disabled: Canvas fallback also enters the room.
+- Tested click and touch activation paths.
+- The browser tests run in an automated environment; please still check your own browser/GPU.
