@@ -1,14 +1,7 @@
-# PURRFECT SCRATCH 4.0
+# Santa's Crazy Beard 3D v2.2
 
-A cozy cat ASMR browser game. Open `index.html` in a modern browser or serve this directory as a static site. No build step or external dependencies are required. The original HTML contains the CSS, JavaScript, rendering and procedural audio.
+Exact original source archive: `Santas_Crazy_Beard_3D_v2.2.zip` (22 files). Extract its nested `Santas_Crazy_Beard_3D_v2.2/` directory. The editable entry is `index.html`, with `src/main.mjs`, `src/style.css`, all game modules and the bundled `vendor/three.module.js`, `vendor/three.core.js` and license. `Play.html` is the self-contained offline edition. For local development use `python serve.py --open`.
 
-## Controls
-- Press START to enable audio and enter the room.
-- Tap the floor or use WASD / arrow keys to move; select a material to approach it.
-- Drag on the material to interact. Room returns to exploration; Reset restores the current material; Sound opens audio settings.
+For Loopit, import the actual extracted source; do not embed the game in an iframe. Keep the host React/Vite entry intact and adapt the original HTML, CSS and initialization lifecycle. Preserve all Three.js models, gameplay, procedural rooms, scoring, animation, music and collision rules. Only train, scissors and mouse deduct score and beard length; fixed furniture and other hazards do not. No replacement game or placeholder art.
 
-## Import contract
-Import the actual `index.html` without recreating the game. Preserve its relative paths, embedded code, rendering, nine material interactions, regeneration, happiness, audio and local storage. Adapt only necessary host layout/input compatibility for portrait 400 × 580 and 375 × 812. Preserve English player-facing copy. Use a pinned Git commit when available. If source access fails, report it rather than generating a substitute. Do not publish automatically.
-
-## Limitations
-The game is a prototype with procedural cat audio and a software-rendering fallback. Hardware WebGL and Loopit host compatibility need verification in the target environment. The source is preserved byte-for-byte from the local v4 HTML; this packaging does not modify gameplay.
+This branch is an isolated release archive; the default branch is unchanged.
