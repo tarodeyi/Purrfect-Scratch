@@ -1,25 +1,44 @@
 # 请和我结婚吧 · 三夜
 
-## Loopit 导入
+## Loopit 项目入口
 
-请使用 `marry-me-three-nights/index.html` 作为入口。该文件是单文件可运行构建：CSS、Three.js r186 及游戏 ES modules 均已内嵌为 data modules，不依赖运行时 CDN 或外部 JS 文件。导入时保留整个 HTML 内容，不要删除 import map 或 module entry script。
+**推荐入口：** `index.html`（模块化离线版本）。导入整个 `marry-me-three-nights/` 目录，不能只导入 HTML。该版本通过 import map 加载仓库内的 `src/` 与 `vendor/` 文件，运行时不访问 CDN 或其他外部资源。
 
-## 游戏玩法
+**单文件备用入口：** `standalone.html`，包含相同游戏的完整 CSS、游戏模块及 Three.js r186，适用于需要单 HTML 文件的导入流程。
 
-每夜找齐婚戒、捧花和铜钥匙，再走到后墙亮灯的出口。点地板或信物会自动寻路，也可用方向键或 WASD 移动。Esc 暂停或继续，切到其他窗口会暂停追逐。被抓后出现对应新娘的近景，可按 Esc 或“跳过”进入结果页。
+## 游戏内容
 
-| 关卡 | 场景 | 午夜倒计时 | 新娘苏醒 |
-| --- | --- | --- | --- |
-| 第一夜 | 江南喜堂与红盖头新娘 | 82 秒 | 8 秒 |
-| 第二夜 | 钟楼教堂与白纱新娘 | 73 秒 | 6 秒 |
-| 第三夜 | 京都町屋与白无垢新娘 | 65 秒 | 5 秒 |
+- 三夜主题：江南喜堂、钟楼教堂、京都町屋
+- 每夜收集婚戒、捧花和铜钥匙，并在午夜倒计时结束前找到出口
+- 随机房间布局、家具障碍、寻路移动、新娘追逐与被捕特写
+- 鼠标/触屏点地移动；支持方向键和 WASD
+- 暂停、声音开关、重试与三夜结局
+- 场景几何、角色、贴图及音效由程序生成，无需额外图片或音频资源
 
-每次开局及重试都会重新布置家具、门和信物。失败只需重试当夜，连续通过三夜可看到结局。
+## 文件结构
 
-## 源码结构
+```
+marry-me-three-nights/
+├── index.html             # 推荐入口：本地模块导入
+├── standalone.html        # 完整单文件备用入口
+├── src/
+│   ├── main.mjs            # 游戏主流程、渲染循环与输入
+│   ├── art.mjs             # 场景和角色美术
+│   ├── kit.mjs             # Three.js 几何/材质工具
+│   ├── room.mjs            # 三夜主题、关卡生成和寻路
+│   ├── portrait.mjs        # 新娘近景特写
+│   ├── sound.mjs            # 本地合成音效
+│   └── style.css            # 界面样式
+└── vendor/
+    ├── three.module.js     # Three.js r186 ES module
+    ├── three.core.js       # Three.js r186 core
+    └── LICENSE             # Three.js MIT license
+```
 
-`index.html` 是 Loopit 友好的单文件入口，包含内嵌 CSS、Three.js r186 与运行时模块。原始可维护模块仍保留在 `src/`：`main.mjs` 管理舞台与主流程，`room.mjs` 管理主题、关卡生成与寻路，`art.mjs` 绘制微缩房间与角色，`portrait.mjs` 绘制被捕近景，`sound.mjs` 合成配乐与音效，`style.css` 管理界面。
+## 本地运行
 
-## Three.js
+请通过本地 HTTP 静态服务器打开 `index.html`，不要直接用 `file://` 打开 ES modules。Loopit 导入时应递归包含 `src/` 和 `vendor/`。
 
-Three.js r186 已内嵌在单文件入口中；`vendor/LICENSE` 提供 MIT 许可证文本。无需运行时 CDN 请求。
+## Three.js 版本
+
+Three.js r186；依赖文件随项目提供。游戏运行不需要 npm 安装、CDN、外部图片或音频文件。

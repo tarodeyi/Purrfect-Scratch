@@ -1,8 +1,8 @@
-import { T, group, mat, sphere, disposeTree } from './kit.mjs';
-import { buildRoom, makePerson, makeToken } from './art.mjs';
-import { makeLevel, themes, same } from './room.mjs';
-import { soundtrack } from './sound.mjs';
-import { paintPortrait } from './portrait.mjs';
+import { T, group, mat, sphere, disposeTree } from 'santa/src/kit.mjs';
+import { buildRoom, makePerson, makeToken } from 'santa/src/art.mjs';
+import { makeLevel, themes, same } from 'santa/src/room.mjs';
+import { soundtrack } from 'santa/src/sound.mjs';
+import { paintPortrait } from 'santa/src/portrait.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('stage');
 function boot(){

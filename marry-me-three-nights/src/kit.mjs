@@ -1,5 +1,5 @@
 // 通用小工具：圆角方块、材质缓存、画布贴图、缓动
-import * as T from 'three';
+import * as T from 'santa/vendor/three.module.js';
 export { T };
 
 const geoCache = new Map();

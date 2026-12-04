@@ -1,4 +1,4 @@
-import { T, group, rbox, sphere, cyl, torus, mat, canvasTex, mergeInto } from './kit.mjs';
+import { T, group, rbox, sphere, cyl, torus, mat, canvasTex, mergeInto } from 'santa/src/kit.mjs';
 
 
 const wine='#76313e', silk='#ae4856', blush='#d99997', ivory='#f5dfbf', gold='#c7a15d', oak='#6a4444', ebony='#332c3b', jade='#34706a';

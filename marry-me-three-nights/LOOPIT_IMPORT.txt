@@ -1,10 +1,25 @@
-LOOPIT IMPORT — SINGLE-FILE PLAYABLE
+LOOPIT — IMPORT AS A NATIVE PLAYABLE PROJECT
 
-Use this file as the actual game entry point: marry-me-three-nights/index.html
+GitHub repository: https://github.com/tarodeyi/Purrfect-Scratch
+Branch: marry-me-three-nights
+Project folder: marry-me-three-nights/
+Recommended entry file: marry-me-three-nights/index.html
+ZIP source: https://github.com/tarodeyi/Purrfect-Scratch/archive/refs/heads/marry-me-three-nights.zip
 
-GitHub branch: marry-me-three-nights
-GitHub ZIP: https://github.com/tarodeyi/Purrfect-Scratch/archive/refs/heads/marry-me-three-nights.zip
+IMPORT REQUIREMENTS
+1. Import the complete project folder from the ZIP/repository, not only the HTML file.
+2. Use index.html as the game entry point and create a native editable/playable project.
+3. Recursively include every file under src/ and vendor/.
+4. Preserve the import map in index.html. It maps the game's ES-module specifiers to local files.
+5. Keep vendor/three.module.js and vendor/three.core.js together. They are the local Three.js r186 runtime dependencies.
+6. Preserve src/style.css and all six .mjs source modules. Do not rewrite or simplify the game.
+7. Do NOT use an iframe, webview, remote webpage embed, screenshot, or URL redirect.
+8. Do NOT replace Three.js with a 2D canvas implementation.
+9. Do NOT add a CDN dependency or remove the local vendor files.
+10. If the importer only supports a single HTML file, use standalone.html instead. It already embeds the CSS, game modules, and Three.js engine.
 
-Import the actual HTML contents as a native editable playable. Do not use an iframe, webpage embed, redirect, or screenshot. The entry HTML is self-contained: CSS, Three.js r186 and game modules are embedded in the document. It requires no runtime CDN or external JavaScript files. Preserve the complete HTML, inline import map, data: module URLs, module entry script, canvas and CSS. Keep the Three.js 3D renderer; do not replace it with a 2D canvas. The original editable source modules remain in src/ for reference. Test with WebGL 2 enabled; audio starts after the player taps Start.
+GAMEPLAY TO PRESERVE
+Three themed nights (Jiangnan wedding hall, clocktower chapel, Kyoto townhouse), randomized furniture and collectibles, ring/bouquet/key collection, pathfinding, keyboard and touch controls, bride pursuit, midnight countdown, capture portrait, sound toggle, pause, retry, and the three-night ending.
 
-Preserve three nights, randomized rooms, furniture obstacles, three collectibles per night, automatic pathfinding, keyboard/touch movement, bride pursuit, countdown, capture scene, sound effects, pause, retry and ending.
+VALIDATION
+After import, launch the game and verify that the 3D room renders, the Start button works, the player moves by tapping the floor or using WASD/arrow keys, collectibles can be gathered, and the local Three.js modules load without network/CDN requests.
