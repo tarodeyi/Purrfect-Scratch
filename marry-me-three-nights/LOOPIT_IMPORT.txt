@@ -1,0 +1,14 @@
+Import the existing mini-game “请和我结婚吧 · 三夜” as a native, editable Loopit project.
+
+GitHub repository: https://github.com/tarodeyi/Purrfect-Scratch
+Branch: marry-me-three-nights
+Project directory: marry-me-three-nights/
+Entry point: marry-me-three-nights/index.html
+
+Fetch the actual source files from the specified branch and import the complete project directory. Do not use an iframe, external webpage embed, or simple redirect.
+
+Preserve the original editable modules in src/: main.mjs, art.mjs, kit.mjs, room.mjs, portrait.mjs, sound.mjs, and style.css. Preserve the Chinese UI/story text, all three nights, randomized room layouts, furniture and collectible placement, automatic pathfinding, keyboard/touch movement, item collection, bride pursuit, countdowns, capture sequences, sound effects, pause/restart, and endings. Do not rebuild, redesign, or simplify the game.
+
+Use index.html as the application entry point. Resolve the bare “three” import through the existing import map, which pins Three.js r186 (three@0.186.0) from jsDelivr. Do not replace the Three.js renderer with a 2D canvas implementation. Keep the original file structure and relative module imports.
+
+After import, verify that the game loads without module errors, all three nights are playable, mobile touch controls work, keyboard controls work, audio activates after the user starts the game, and pause/restart and level progression work. The result must be a native editable Loopit project, not an iframe.
