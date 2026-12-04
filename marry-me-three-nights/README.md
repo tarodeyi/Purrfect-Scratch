@@ -1,5 +1,9 @@
 # 请和我结婚吧 · 三夜
 
+## Loopit 导入
+
+请使用 `marry-me-three-nights/index.html` 作为入口。该文件是单文件可运行构建：CSS、Three.js r186 及游戏 ES modules 均已内嵌为 data modules，不依赖运行时 CDN 或外部 JS 文件。导入时保留整个 HTML 内容，不要删除 import map 或 module entry script。
+
 ## 游戏玩法
 
 每夜找齐婚戒、捧花和铜钥匙，再走到后墙亮灯的出口。点地板或信物会自动寻路，也可用方向键或 WASD 移动。Esc 暂停或继续，切到其他窗口会暂停追逐。被抓后出现对应新娘的近景，可按 Esc 或“跳过”进入结果页。
@@ -14,12 +18,8 @@
 
 ## 源码结构
 
-以 `index.html` 为入口，所有可编辑游戏逻辑位于 `src/`：`main.mjs` 管理舞台与主流程，`room.mjs` 管理主题、关卡生成与寻路，`art.mjs` 绘制微缩房间与角色，`portrait.mjs` 绘制被捕近景，`sound.mjs` 合成配乐与音效，`style.css` 管理界面。
+`index.html` 是 Loopit 友好的单文件入口，包含内嵌 CSS、Three.js r186 与运行时模块。原始可维护模块仍保留在 `src/`：`main.mjs` 管理舞台与主流程，`room.mjs` 管理主题、关卡生成与寻路，`art.mjs` 绘制微缩房间与角色，`portrait.mjs` 绘制被捕近景，`sound.mjs` 合成配乐与音效，`style.css` 管理界面。
 
-## Three.js 依赖
+## Three.js
 
-本 GitHub 导入版通过 `index.html` 中的 import map 固定使用 Three.js r186（`three@0.186.0`，jsDelivr CDN）。因此需要网络连接加载 Three.js。原始离线独立版 `Play.html` 及本地 Three.js 文件仍保留在单独提供的完整源码压缩包中。Three.js 采用 MIT 许可证，见 `vendor/LICENSE`。
-
-## 本地运行
-
-在项目目录启动任意静态文件服务器，然后打开 `index.html`。例如：`python -m http.server 8000`，访问 `http://localhost:8000/`。请使用支持 WebGL 2 和 ES modules 的现代浏览器。
+Three.js r186 已内嵌在单文件入口中；`vendor/LICENSE` 提供 MIT 许可证文本。无需运行时 CDN 请求。
