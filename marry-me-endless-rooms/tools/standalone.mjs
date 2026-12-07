@@ -13,6 +13,7 @@ for (const name of (await readdir(new URL('src/', root))).sort()) {
 const imports = {};
 for (const file of modules) {
   const source = await read(file);
+  // A data: module needs a named import for each relative dependency.
   const named = source.replace(/^(\s*(?:import|export)\s+[^\n]*?\bfrom\s*)(['"])([^'"\n]+)\2/gm,
     (_, prefix, quote, specifier) => {
       const target = specifier === 'three' ? 'vendor/three.module.js' : posix.join(posix.dirname(file), specifier);
@@ -21,6 +22,7 @@ for (const file of modules) {
     });
   imports['santa/' + file] = 'data:text/javascript;base64,' + Buffer.from(named).toString('base64');
 }
+
 const css = await read('src/style.css');
 const license = await read('vendor/LICENSE');
 const index = await read('index.html');
