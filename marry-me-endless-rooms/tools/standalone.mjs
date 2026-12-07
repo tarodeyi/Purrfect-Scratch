@@ -31,3 +31,4 @@ const single = index
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, () => '<!--\n' + license.trim() + '\n-->\n<script type="importmap">' + JSON.stringify({ imports }) + '</script>')
   .replace(/<script type="module" src="src\/main\.mjs[^"]*"><\/script>/, '<script type="module">import "santa/src/main.mjs";</script>');
 await writeFile(new URL('Play.html', root), single, 'utf8');
+

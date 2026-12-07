@@ -1,1 +1,9 @@
-Import the real source files from https://github.com/tarodeyi/Purrfect-Scratch/archive/refs/heads/marry-me-endless-rooms.zip . Locate marry-me-endless-rooms/ and use index.html as the development entry; include src/ and vendor/ recursively. Preserve all four wedding-room themes, initial theme selector, endless randomized room transitions, room counter, collectibles, pursuit, footprints, sound, capture animations, and Chinese UI. Do not use iframe or rebuild. If import maps are not supported, rewrite the bare 'three' import in src/kit.mjs to '../vendor/three.module.js' and remove the import map. Use Play.html only as a standalone fallback. WebGL 2 is required.
+Import the complete source archive:
+https://github.com/tarodeyi/Purrfect-Scratch/archive/refs/heads/marry-me-endless-rooms.zip
+Project folder: marry-me-endless-rooms/
+Preferred Loopit entry: loopit.html
+Required runtime files: loopit.html, loopit.js, src/style.css
+loopit.js is a classic script bundle of the original game and Three.js r186, with no import map, data: module URLs, CDN, npm, or external runtime requests.
+Preserve the actual code; do not iframe, embed a remote webpage, or rebuild the game. All four wedding-room themes, first room selector, endless random room transitions, room counter, collectibles, pursuit, footprints, audio, capture scenes, keyboard/touch movement, and Chinese UI must remain unchanged.
+The original editable modular sources remain in index.html, src/, vendor/, and tools/. Play.html is the original offline single-file fallback.
+Check WebGL 2, canvas sizing, Start button, input, countdown, retry, and transition to the next room in Loopit preview.
