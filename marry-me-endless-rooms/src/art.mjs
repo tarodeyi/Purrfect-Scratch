@@ -156,25 +156,32 @@ export function makePerson(scene,bride,t){
   sphere(body,0,head,0,.25,.27,.23,skin);sphere(body,0,head+.13,-.05,.265,.19,.23,hair);
   for(const sign of [-1,1]){sphere(body,sign*.088,head+.004,.215,.027,.037,.023,hair);sphere(body,sign*.24,head-.43,.04,.084,.19,.09,bride?t.veil:jade);}
   if(bride){
-    if(t.id==='silk'){
-      sphere(body,0,1.44,0,.31,.16,.28,t.veil);
-      const cloth=drape(body,0,1.28,.23,.73,.56,t.veil);cloth.rotation.x=-.14;
-      for(const k of [-1,1]){drape(body,k*.25,1.23,.06,.24,.59,t.veil);for(let j=0;j<3;j++)cyl(body,k*(.22+.032*j),1.01,.23,.011,.008,.16,brass,6);}
-      box(body,0,1.48,.16,.32,.04,.04,brass);
-    }else if(t.id==='lagoon'){
-      drape(body,0,1.03,-.16,.83,1.03,t.veil);
-      for(const k of [-1,1]){
-        sphere(body,k*.10,1.23,.19,.155,.10,.07,brass,16);sphere(body,k*.095,1.23,.253,.047,.025,.015,ebony,12);
-        const feather=sphere(body,k*.21,1.47,.03,.061,.23,.042,t.accent,12);feather.rotation.z=-k*.42;}
-    }else if(t.id==='chapel'){
-      const veil=drape(body,0,1.04,-.17,.92,1.12,t.veil);veil.material=new T.MeshStandardMaterial({color:t.veil,transparent:true,opacity:.70,side:T.DoubleSide,depthWrite:false});
-      for(const k of [-1,1]){drape(body,k*.24,1.21,.11,.18,.62,t.veil);rose(body,k*.20,1.42,.11,.10);}
-      for(let i=-2;i<=2;i++)sphere(body,i*.087,1.46+.03*(2-Math.abs(i)),.13,.05,.045,.04,ivory,10);
-    }else{
-      sphere(body,0,1.44,-.02,.31,.20,.27,t.veil);box(body,0,1.41,.20,.52,.14,.08,ivory);
-      for(const k of [-1,1]){drape(body,k*.25,.92,.05,.24,.75,t.veil);const collar=box(body,k*.067,.92,.18,.085,.29,.05,'#b14b48');collar.rotation.z=k*-.49;}
-      box(body,0,.70,.18,.43,.14,.08,'#bc8d65');
+    // Original porcelain automaton bride, with exposed articulated facial plates.
+    const face=mat(t.twin?'#e1a9a0':'#ded7c9',{roughness:.32,metalness:.12});
+    const dark=mat('#211b2a',{roughness:.6});
+    const chrome=mat('#635564',{metalness:.75,roughness:.27});
+    sphere(body,0,1.25,.035,.34,.32,.29,face,32);
+    sphere(body,0,1.10,.19,.245,.12,.16,face,28);
+    sphere(body,0,1.14,.302,.17,.048,.035,dark,24);
+    for(let j=-3;j<=3;j++)box(body,j*.043,1.155,.331,.035,.034,.025,'#e4d8ba');
+    for(const k of [-1,1]){
+      sphere(body,k*.135,1.30,.265,.11,.105,.055,dark,24);
+      sphere(body,k*.135,1.30,.307,.073,.076,.046,mat('#e6dbcc',{roughness:.16}),24);
+      sphere(body,k*.135,1.30,.347,.043,.047,.018,glow(t.twin?'#e64a46':'#8abce8'),20);
+      sphere(body,k*.135,1.30,.36,.022,.026,.012,'#100b16',16);
+      sphere(body,k*.148,1.323,.373,.012,.012,.008,'#ffffff',12);
+      sphere(body,k*.22,1.19,.254,.07,.055,.025,mat('#a04b53',{roughness:.45}),20);
+      sphere(body,k*.33,1.25,0,.075,.11,.075,chrome);
+      sphere(body,k*.24,.76,.04,.095,.095,.095,chrome);
+      sphere(body,k*.28,.54,.04,.073,.073,.073,chrome);
+      cyl(body,k*.28,.42,.04,.047,.047,.22,face,12);
+      drape(body,k*.30,1.18,-.04,.26,.75,t.veil);
     }
+    sphere(body,0,1.23,.306,.058,.047,.063,face);
+    sphere(body,0,1.49,-.045,.32,.13,.25,t.veil);
+    drape(body,0,1.07,-.20,.91,1.0,t.veil);
+    for(let i=-3;i<=3;i++)rose(body,i*.075,1.48+.025*(3-Math.abs(i)),.13,.066);
+    for(let j=0;j<12;j++){const a=j*Math.PI/6; sphere(body,Math.cos(a)*.32,.26,Math.sin(a)*.32,.035,.035,.035,brass,10);}
     rose(body,0,.78,.29,.16);
   }else{sphere(body,.32,.53,.18,.104,.13,.1,glow('#ffe29f'));ring(body,.32,.66,.18,.052,.012);}
   const shadow=new T.Mesh(new T.CircleGeometry(bride?.45:.31,24),new T.MeshBasicMaterial({color:'#211a27',transparent:true,opacity:.38,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.046;root.add(shadow);
@@ -185,7 +192,7 @@ export function makeToken(scene,t){
   if(t.kind==='ring'){ring(root,0,0,0,.23,.054);const gem=new T.Mesh(new T.OctahedronGeometry(.12),mat('#a6e2d4',{emissive:'#62978c',emissiveIntensity:.65}));gem.position.y=.242;root.add(gem);}
   if(t.kind==='key'){ring(root,-.19,.10,0,.105,.034);box(root,.08,.10,0,.38,.065,.06,brass);box(root,.21,.03,0,.055,.16,.061,brass);root.rotation.z=.45;}
   if(t.kind==='flower'){for(let j=0;j<5;j++)rose(root,Math.sin(j*2.4)*.12,.12+Math.cos(j)*.045,Math.cos(j*2.4)*.11,.14);cyl(root,0,-.06,0,.095,.035,.3,jade);}
-  const halo=ring(scene,t.x,.06,t.z,.35,.024,glow('#f5d9a1'));halo.rotation.x=-Math.PI/2;
-  const marker=new T.Mesh(new T.OctahedronGeometry(.068),new T.MeshBasicMaterial({color:'#ffe4ab',depthTest:false,depthWrite:false}));marker.position.y=.52;marker.renderOrder=4;root.add(marker);
+  const halo=ring(scene,t.x,.06,t.z,.40,.038,mat('#ffe5a0',{emissive:'#ffca50',emissiveIntensity:1.8}));halo.rotation.x=-Math.PI/2;
+  const marker=new T.Mesh(new T.OctahedronGeometry(.068),new T.MeshBasicMaterial({color:'#ffe4ab',depthTest:false,depthWrite:false}));marker.position.y=.62;marker.scale.setScalar(1.5);marker.renderOrder=4;root.add(marker);for(let j=0;j<7;j++){const a=j*2.4;const spark=sphere(root,Math.cos(a)*.38,.2+(.12*(j%3)),Math.sin(a)*.38,.025,.045,.025,glow('#ffd37b'),8);spark.castShadow=false;}
   return {root,halo};
 }
