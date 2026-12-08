@@ -52,20 +52,20 @@ export function soundtrack(){
     pause(){setActive(false);},
     toggle(){enabled=!enabled;if(enabled)ensure();setActive(active);return enabled;},
     reset(){setActive(false);nextNote=0;nextDraft=1;nextSob=rand(4.5,8);beat=0;},tone,
-    tick(time,level,near,remaining,progress=0,twinGap=Infinity){
+    tick(time,level,near,remaining,progress=0,twinGap=Infinity,exitDistance=Infinity,ghostPan=0,twinPan=0){
       if(!live())return;
       if(time>=nextNote){
-        const base=[110,98,123.47,103.83][level],notes=[[0,7,1,5],[0,3,7,1],[0,5,1,7],[0,1,6,3]][level];
+        const base=[110,98,123.47,103.83,82.41,92.5][level%6],notes=[[0,7,1,5],[0,3,7,1],[0,5,1,7],[0,1,6,3],[0,6,1,3],[0,2,6,1]][level%6];
         if(beat%4===0){tone(base/2,4,.105);tone(base*.505,3.6,.065,.12);tone(base*.707,3.4,.045,.2,'triangle');}
         tone(base*2**(notes[beat%4]/12),1.7,.037,.12,'triangle',(beat%2-.5)*.6);
         if(beat%4===2){
-          const timbre=['triangle','sine','triangle','sine'][level],f=base*[2.12,3.01,1.887,2.828][level];
+          const timbre=['triangle','sine','triangle','sine'][level%4],f=base*[2.12,3.01,1.887,2.828][level%4];
           tone(f,2.9,.033,.22,timbre,-.62);tone(f*.992,3.1,.023,.45,'sine',.62);
         }
-        const bells=[0,3,7,6,1,8,3,1];const bell=base*4*2**(bells[beat%8]/12);tone(bell,.9,.055,.04,'sine');tone(bell*2.013,.45,.018,.04,'sine');if(progress>=2){tone(43,.85,.09,0,'triangle');tone(137+Math.random()*15,.16,.025,.12,'sawtooth');}if(twinGap<5){tone(83,.20,.06,0,'triangle',.85);tone(62,.22,.055,.32,'triangle',-.85);}if(near||remaining<=15||progress===3){tone(59,.19,.12);tone(51,.21,.07,.23);}
-        nextNote=time+(progress===3?.60:near?.80:progress===2?1.10:remaining<=15?1.05:1.76);beat++;
+        const bells=[0,3,7,6,1,8,3,1];const bell=base*4*2**(bells[beat%8]/12);tone(bell,.9,.055,.04,'sine');tone(bell*2.013,.45,.018,.04,'sine');if(progress>=2){tone(43,.85,.09,0,'triangle');tone(137+Math.random()*15,.16,.025,.12,'sawtooth');}if(twinGap<5){tone(83,.20,.06,0,'triangle',twinPan);tone(62,.22,.055,.32,'triangle',ghostPan);}if(near||remaining<=15||progress===3){tone(59,.19,.12);tone(51,.21,.07,.23);}
+        if(near){tone(107,.12,.035,0,'triangle',ghostPan);tone(79,.18,.03,.22,'triangle',ghostPan);} if(progress===3&&exitDistance<8){tone(191+Math.random()*12,.35,.025,0,'sawtooth');tone(48,.4,.055,.12,'triangle');} nextNote=time+(progress===3?.48+.22*Math.min(1,exitDistance/10):near?.80:progress===2?1.10:remaining<=15?1.05:1.76);beat++;
       }
-      if(time>=nextDraft){breath([57,49,62,52][level],rand(-.8,.8));nextDraft=time+rand(5.6,9.2);}
+      if(time>=nextDraft){breath([57,49,62,52][level%4],rand(-.8,.8));nextDraft=time+rand(5.6,9.2);}
       if(time>=nextSob){sob(level,near);nextSob=time+(near?rand(4.8,8):rand(8,15));}
     },
     caught(){tone(66,1.45,.19);tone(70,1.1,.105,.03,'triangle');tone(390,.72,.04,.08);}
