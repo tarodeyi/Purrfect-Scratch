@@ -3,6 +3,18 @@ import { T, group, rbox, sphere, cyl, torus, mat, canvasTex, mergeInto } from '.
 
 const wine='#76313e', silk='#ae4856', blush='#d99997', ivory='#f5dfbf', gold='#c7a15d', oak='#6a4444', ebony='#332c3b', jade='#34706a';
 const brass=mat(gold,{metalness:.48,roughness:.33});
+let surfaceCache;
+function surfaces(){
+ if(surfaceCache)return surfaceCache;
+ const noise=canvasTex(256,256,(c,w,h)=>{let seed=713;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);c.fillStyle='#b0a99f';c.fillRect(0,0,w,h);for(let i=0;i<6500;i++){const v=100+Math.floor(rnd()*110);c.fillStyle='rgba('+v+','+v+','+v+',.15)';c.fillRect(rnd()*w,rnd()*h,1+rnd()*4,1+rnd()*3);}for(let i=0;i<14;i++){let x=rnd()*w,y=rnd()*h;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){x+=(rnd()-.5)*22;y+=rnd()*13;c.lineTo(x,y);}c.strokeStyle='rgba(47,35,39,.55)';c.lineWidth=.8;c.stroke();}},{srgb:false});
+ const fabric=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#aaa';c.fillRect(0,0,w,h);for(let i=0;i<w;i+=3){c.fillStyle='#777';c.fillRect(i,0,1,h);c.fillRect(0,i,w,1);}},{srgb:false,repeat:[3,3]});
+ const porcelain=mat('#e0cbbc',{physical:true,roughness:.29,clearcoat:.8,clearcoatRoughness:.22});porcelain.bumpMap=noise;porcelain.bumpScale=.022;
+ const redPorcelain=mat('#bc8e8e',{physical:true,roughness:.29,clearcoat:.8,clearcoatRoughness:.22});redPorcelain.bumpMap=noise;redPorcelain.bumpScale=.022;
+ const fabricM=new Map();
+ return surfaceCache={noise,fabric,porcelain,redPorcelain,fabricM};
+}
+function clothMaterial(color){const a=surfaces();if(!a.fabricM.has(color)){const m=mat(color,{roughness:.91,side:T.DoubleSide});m.bumpMap=a.fabric;m.bumpScale=.018;a.fabricM.set(color,m);}return a.fabricM.get(color);}
+function seam(parent,points,color='#403039',radius=.007){const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));const m=new T.Mesh(new T.TubeGeometry(curve,16,radius,5,false),mat(color,{roughness:.7}));parent.add(m);return m;}
 const glow=c=>mat(c,{emissive:c,emissiveIntensity:.7});
 const box=(p,x,y,z,w,h,d,c)=>rbox(p,x,y,z,w,h,d,c,.045,2);
 function ring(p,x,y,z,rad,tube,color=brass){return torus(p,x,y,z,rad,tube,color,24);}
@@ -23,7 +35,7 @@ function panel(p,x,y,z,w,h,map){const m=new T.Mesh(new T.PlaneGeometry(w,h),new 
 function drape(p,x,y,z,w,h,col){
   const g=new T.PlaneGeometry(w,h,28,12);const pos=g.attributes.position;
   for(let i=0;i<pos.count;i++){const u=pos.getX(i)/w+.5,v=pos.getY(i)/h+.5;pos.setZ(i,.09*Math.cos(u*Math.PI*10));pos.setX(i,(u-.5)*w*(.68+.32*Math.abs(2*v-1)));pos.setY(i,pos.getY(i)+.08*Math.cos(u*10*Math.PI)*(1-v));}
-  g.computeVertexNormals();const m=new T.Mesh(g,mat(col,{side:T.DoubleSide,roughness:.82}));m.position.set(x,y,z);p.add(m);return m;
+  g.computeVertexNormals();const m=new T.Mesh(g,clothMaterial(col));m.position.set(x,y,z);p.add(m);return m;
 }
 function windowBay(p,x,t){
   const g=group(p,x,0,-.38),ch=t.id==='chapel',jp=t.id==='kyoto';
@@ -142,6 +154,9 @@ export function buildRoom(scene,level){
       if(f.kind==='banquet'){for(const x of [-.85,.85])for(const z of [-.48,.49])cyl(p,x,.81,z,.21,.19,.045,ivory);for(let j=0;j<7;j++)rose(p,Math.sin(j*2)*.23,.91+Math.cos(j)*.07,Math.cos(j*2)*.19);}
     }
   }
+  // Dusty framed wedding portraits and hairline wall damage, outside the collision grid.
+  for(let x=1;x<w-1;x+=4.6){if(Math.abs(x-door.x)<2)continue;box(stage,x,1.77,-.48,.66,.82,.08,brass);panel(stage,x,1.77,-.425,.55,.71,textile('◇','#302631','#8b7770'));}
+  for(let j=0;j<Math.floor(w/2);j++){const x=.4+j*1.9;if(Math.abs(x-door.x)<1.2)continue;seam(stage,[[x,2.17,-.53],[x+.09,1.94,-.53],[x-.05,1.78,-.53],[x+.17,1.58,-.53]],'#241d25',.012);}
   mergeInto(stage);
   return {flames,hinge};
 }
@@ -149,7 +164,7 @@ export function makePerson(scene,bride,t){
   const root=group(scene), body=group(root);const skin=bride?'#ebe1d0':'#d7a584',hair=bride?'#302536':'#402e33';
   if(bride){
     const pts=[[.11,.06],[.46,.08],[.44,.19],[.3,.54],[.17,.79],[.23,.96],[.15,1.03]].map(([r,y])=>new T.Vector2(r,y));
-    const dress=new T.Mesh(new T.LatheGeometry(pts,28),mat(t.veil,{roughness:.68,emissive:t.veil,emissiveIntensity:.12}));body.add(dress);
+    const dress=new T.Mesh(new T.LatheGeometry(pts,28),clothMaterial(t.veil));body.add(dress);
     const hem=ring(body,0,.12,0,.432,.025);hem.rotation.x=Math.PI/2;
   }else{box(body,0,.51,0,.44,.52,.34,jade);for(const sign of [-1,1])box(body,sign*.12,.18,.02,.15,.31,.21,ebony);box(body,0,.55,.18,.07,.32,.036,ivory);}
   const head=bride?1.20:.94;
@@ -157,19 +172,23 @@ export function makePerson(scene,bride,t){
   for(const sign of [-1,1]){sphere(body,sign*.088,head+.004,.215,.027,.037,.023,hair);sphere(body,sign*.24,head-.43,.04,.084,.19,.09,bride?t.veil:jade);}
   if(bride){
     // Original porcelain automaton bride, with exposed articulated facial plates.
-    const face=mat(t.twin?'#e1a9a0':'#ded7c9',{roughness:.32,metalness:.12});
+    const face=t.twin?surfaces().redPorcelain:surfaces().porcelain; const faceRig=group(body);faceRig.userData.dyn=true; const headStart=body.children.length;
     const dark=mat('#211b2a',{roughness:.6});
     const chrome=mat('#635564',{metalness:.75,roughness:.27});
-    sphere(body,0,1.25,.035,.34,.32,.29,face,32);
-    sphere(body,0,1.10,.19,.245,.12,.16,face,28);
+    sphere(body,0,1.25,.035,.34,.32,.29,face,40);
+    const jaw=group(faceRig,0,1.12,.18);jaw.userData.dyn=true;sphere(jaw,0,-.02,.01,.245,.12,.16,face,32);
     sphere(body,0,1.14,.302,.17,.048,.035,dark,24);
-    for(let j=-3;j<=3;j++)box(body,j*.043,1.155,.331,.035,.034,.025,'#e4d8ba');
-    for(const k of [-1,1]){
+    for(let j=-3;j<=3;j++){box(body,j*.043,1.155,.331,.035,.034,.025,'#e4d8ba');box(jaw,j*.043,-.045,.15,.034,.026,.025,'#c1b19c');}
+    const eyes=[];for(const k of [-1,1]){
       sphere(body,k*.135,1.30,.265,.11,.105,.055,dark,24);
       sphere(body,k*.135,1.30,.307,.073,.076,.046,mat('#e6dbcc',{roughness:.16}),24);
-      sphere(body,k*.135,1.30,.347,.043,.047,.018,glow(t.twin?'#e64a46':'#8abce8'),20);
-      sphere(body,k*.135,1.30,.36,.022,.026,.012,'#100b16',16);
-      sphere(body,k*.148,1.323,.373,.012,.012,.008,'#ffffff',12);
+      const eye=group(faceRig,k*.135,1.30,.347);eye.userData.dyn=true;eyes.push(eye);
+      sphere(eye,0,0,0,.043,.047,.018,glow(t.twin?'#e64a46':'#8abce8'),24);
+      sphere(eye,0,0,.014,.022,.026,.012,'#100b16',20);
+      sphere(eye,k*.013,.023,.027,.012,.012,.008,'#ffffff',12);
+      const lid=sphere(body,k*.135,1.36,.294,.111,.042,.067,face,24);lid.rotation.z=k*(t.twin?.18:-.12);
+      seam(body,[[k*.29,1.27,.17],[k*.25,1.19,.24],[k*.21,1.10,.25]]);
+      seam(body,[[k*.18,1.48,.17],[k*.15,1.44,.23],[k*.20,1.40,.23]],'#766063',.004);
       sphere(body,k*.22,1.19,.254,.07,.055,.025,mat('#a04b53',{roughness:.45}),20);
       sphere(body,k*.33,1.25,0,.075,.11,.075,chrome);
       sphere(body,k*.24,.76,.04,.095,.095,.095,chrome);
@@ -182,10 +201,10 @@ export function makePerson(scene,bride,t){
     drape(body,0,1.07,-.20,.91,1.0,t.veil);
     for(let i=-3;i<=3;i++)rose(body,i*.075,1.48+.025*(3-Math.abs(i)),.13,.066);
     for(let j=0;j<12;j++){const a=j*Math.PI/6; sphere(body,Math.cos(a)*.32,.26,Math.sin(a)*.32,.035,.035,.035,brass,10);}
-    rose(body,0,.78,.29,.16);
+    rose(body,0,.78,.29,.16);for(const m of body.children.slice(headStart)){if(m.position.y>=1.07)faceRig.add(m);}root.userData.faceRig=faceRig;root.userData.eyes=eyes;root.userData.jaw=jaw;
   }else{sphere(body,.32,.53,.18,.104,.13,.1,glow('#ffe29f'));ring(body,.32,.66,.18,.052,.012);}
   const shadow=new T.Mesh(new T.CircleGeometry(bride?.45:.31,24),new T.MeshBasicMaterial({color:'#211a27',transparent:true,opacity:.38,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.046;root.add(shadow);
-  mergeInto(body);return {root,body};
+  mergeInto(body);return {root,body,faceRig:root.userData.faceRig,eyes:root.userData.eyes,jaw:root.userData.jaw};
 }
 export function makeToken(scene,t){
   const root=group(scene,t.x,.54,t.z);
