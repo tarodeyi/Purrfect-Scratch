@@ -16,7 +16,7 @@ function boot(){
   moon.castShadow=true;Object.assign(moon.shadow.camera,{left:-17,right:17,top:17,bottom:-17});moon.shadow.mapSize.set(1024,1024);moon.shadow.normalBias=.04;
   const lamp=new T.PointLight('#ff7950',18,6.5,2),aura=new T.PointLight('#ce254d',4,4,2),portal=new T.PointLight('#ffbe84',12,6,2);scene.add(lamp,aura,portal);
   const sound=soundtrack(),chime=(...args)=>sound.tone(...args);
-  let prints=[],printAt=0,stepSide=1;
+  let prints=[],printAt=0,stepSide=1; let flashMode=matchMedia('(prefers-reduced-motion: reduce)').matches?0:2; const flashButton=document.createElement('button'); flashButton.id='flashMode'; flashButton.textContent='灯光 · '+['关闭','柔和','标准'][flashMode]; flashButton.onclick=()=>{flashMode=(flashMode+1)%3;flashButton.textContent='灯光 · '+['关闭','柔和','标准'][flashMode];}; $('sound').before(flashButton);
   let index=0,roomNumber=1,upcoming,remainingThemes=[],level,world,room,hero,ghost,twin,pickups,theme;
   const pathDots=group(scene);
   const motes=new T.BufferGeometry(),dustCount=95,dust=new Float32Array(dustCount*3);
@@ -37,7 +37,7 @@ function boot(){
   }
   function loadLevel(i){
     if(world){scene.remove(world);disposeTree(world);}
-    index=i;level=makeLevel(i);theme=level.theme;world=group(scene);
+    index=i;level=makeLevel(i);theme=roomNumber===2?{...level.theme,seconds:level.theme.seconds+12}:level.theme;world=group(scene);
     room=buildRoom(world,level);hero=makePerson(world,false,theme);ghost=makePerson(world,true,theme);pickups=level.tokens.map(t=>makeToken(world,t)); twin=(roomNumber===2||(roomNumber>2&&Math.random()<.03))?makePerson(world,true,{...theme,id:'chapel',veil:'#a92e47',accent:'#9a2946',twin:true}):null;
     prints=Array.from({length:12},()=>{
       const mark=new T.Mesh(new T.CircleGeometry(.14,12),new T.MeshBasicMaterial({color:theme.id==='lagoon'?'#90c6cb':'#bc94a1',transparent:true,depthWrite:false}));
@@ -72,15 +72,15 @@ function boot(){
   function finish(result){mode=result;held.clear();path=[];showPath();$('game').classList.remove('near');
     const left=Math.max(0,Math.ceil(theme.seconds-elapsed)),got=collected.size;
     if(result==='win'){
-      sound.tone(659,.9);
+      sound.pause();
       upcoming=drawTheme();card('门后还有门','门闩松了，门外传来的喜乐却换了调。','你已逃过 '+roomNumber+' 间婚房，还剩 '+left+' 秒。下一扇门通往「'+themes[upcoming].name+'」。','穿过下一扇门','第 '+roomNumber+' 间 · 生还');
     }else if(result==='caught'){
       mode='scare';scareTime=0;sound.caught();$('hud').hidden=$('guide').hidden=$('status').hidden=true;
       $('scareTitle').textContent=['盖头掀起了一角。','白纱碰到了你的脸。','她抬起了头。','面具后面，有人在笑。'][index];
       $('scareName').textContent=theme.bride;$('scare').hidden=false;
-    }else card('午夜已至','钟响尽了，门闩缓缓落下。','你带回了 '+got+' / 3 件信物。重试会换一间布局。','重试本房','第 '+roomNumber+' 间 · 超时');
+    }else {sound.pause();card('午夜已至','钟响尽了，门闩缓缓落下。','你带回了 '+got+' / 3 件信物。重试会换一间布局。','重试本房','第 '+roomNumber+' 间 · 超时');}
   }
-  function endScare(){if(mode!=='scare')return;mode='caught';$('scare').hidden=true;card('她找到你了',theme.line,'你找到了 '+collected.size+' / 3 件信物。她会沿通道追来，穿过家具间的岔路甩开她。','重试本房','第 '+roomNumber+' 间 · 被捕');}
+  function endScare(){if(mode!=='scare')return;mode='caught';sound.pause();$('scare').hidden=true;card('她找到你了',theme.line,'你找到了 '+collected.size+' / 3 件信物。她会沿通道追来，穿过家具间的岔路甩开她。','重试本房','第 '+roomNumber+' 间 · 被捕');}
   $('skip').onclick=endScare;
   $('action').onclick=()=>{if(mode==='paused'){resume();return;}
     if(mode==='win'){roomNumber++;loadLevel(upcoming);}else if(mode==='caught'||mode==='timeout')loadLevel(index);
@@ -126,18 +126,18 @@ function boot(){
     });
     for(const mark of prints)if(mark.visible){const age=elapsed-mark.userData.born;mark.material.opacity=Math.max(0,.48-age*.18);mark.visible=age<2.67;}
     const wake2=Math.max(8,theme.wake+3);if(twin&&elapsed>=wake2){walk(twin,motion,theme.speed*(roomNumber===2?.60:.85),()=>{const route=level.route(twin.cell,hero.dest||hero.cell);if(roomNumber!==2||((Math.floor(elapsed/2)%3)!==0&&route.length<=10))return route[0];const options=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,z])=>({x:twin.cell.x+x,z:twin.cell.z+z})).filter(p=>level.open(p.x,p.z)&&!same(p,ghost.cell));return options[Math.floor(Math.random()*options.length)];});}const twinGap=twin&&elapsed>=wake2?twin.root.position.distanceTo(hero.root.position):Infinity;const gap=Math.min(ghost.root.position.distanceTo(hero.root.position),twinGap);
-    if(elapsed>=theme.wake&&gap<(roomNumber===2?.43:.55)){finish('caught');return;}
+    if(elapsed>=Math.max(theme.wake,roomNumber===2?5:0)&&gap<(roomNumber===2?.43:.55)){finish('caught');return;}
     const near=elapsed>=theme.wake&&gap<3.2;$('game').classList.toggle('near',near);
     if(elapsed>=noticeUntil)$('status').hidden=true;
     const left=Math.ceil(theme.seconds-elapsed);$('clock').textContent=formatTime(left);
-    $('game').classList.toggle('urgent',left<=15);sound.tick(elapsed,index,near,left,collected.size,twinGap);
+    $('game').classList.toggle('urgent',left<=15);sound.tick(elapsed,index,near,left,collected.size,twinGap,Math.hypot(hero.root.position.x-level.door.x,hero.root.position.z-level.door.z),Math.max(-1,Math.min(1,(ghost.root.position.x-hero.root.position.x)/5)),twin?Math.max(-1,Math.min(1,(twin.root.position.x-hero.root.position.x)/5)):0);
   }
   function frame(now){const dt=Math.max(0,(now-last)/1000);last=now;if(mode==='play')update(dt);else if(mode==='scare'){scareTime+=Math.min(dt,.2);if(scareTime>=2.35)endScare();}
     if(mode!=='paused'){anim+=Math.min(.06,dt);room.flames.forEach((f,i)=>f.scale.y=.13*(1+.12*Math.sin(anim*7+i)));
       ghost.body.position.y=.045+.035*Math.sin(anim*3.2);ghost.body.rotation.z=.045*Math.sin(anim*2.1);if(twin){twin.body.position.y=.04+.035*Math.sin(anim*3.6);twin.body.rotation.z=.07*Math.sin(anim*1.8);}hero.body.position.y=hero.dest?.065*Math.sin(hero.progress*Math.PI):0;
       pickups.forEach((p,i)=>{p.root.rotation.y=anim*1.25+i;p.root.position.y=.51+.09*Math.sin(anim*2+i);p.halo.scale.setScalar(1+.11*Math.sin(anim*3+i));});
       if(collected.size===3)room.hinge.rotation.y=Math.max(-1.45,room.hinge.rotation.y-Math.min(.06,dt)*3.3);
-    }lamp.position.copy(hero.root.position);lamp.position.y=1.40;lamp.position.z+=.25;const distance=hero.root.position.distanceTo(portal.position);const danger=collected.size<2?0:collected.size===2?.5:Math.min(1,.65+3/Math.max(3,distance));const flicker=mode==='play'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&danger>0?(Math.sin(anim*4.7+Math.sin(anim*1.3)*2)>.55?1-danger*.55:1):1;lamp.intensity=(12+Math.sin(anim*3)*.58)*flicker;ambient.intensity=.52*flicker;fill.intensity=.39*flicker;moon.intensity=1.05*flicker;
+    }lamp.position.copy(hero.root.position);lamp.position.y=1.40;lamp.position.z+=.25;const distance=Math.hypot(hero.root.position.x-level.door.x,hero.root.position.z-level.door.z);const danger=collected.size<2?0:collected.size===2?.35:Math.min(1,.55+.45*Math.max(0,1-distance/10));const flicker=mode==='play'&&flashMode>0&&danger>0?1-danger*(flashMode===1?.15:.42)*Math.pow(Math.max(0,Math.sin(anim*(2.1+danger*2.4)+Math.sin(anim*.75)*1.8)),2):1;lamp.intensity=(12+Math.sin(anim*3)*.58)*flicker;ambient.intensity=.52*flicker;fill.intensity=.39*flicker;moon.intensity=1.05*flicker;
     const points=motes.attributes.position;
     for(let i=0;i<dustCount;i++){const k=i*3;points.setXYZ(i,dust[k]*(level.w-1)+.20*Math.sin(anim*.34+i),dust[k+1]+Math.sin(anim*.75+i)*.14,dust[k+2]*(level.d-1)+.13*Math.cos(anim*.32+i));}
     points.needsUpdate=true;
