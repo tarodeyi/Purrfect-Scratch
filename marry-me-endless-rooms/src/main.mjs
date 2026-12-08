@@ -7,17 +7,17 @@ const $=id=>document.getElementById(id);
 const canvas=$('stage');
 function boot(){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
-  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.96;
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.87;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,7,-7,.1,60);
   const ambient=new T.HemisphereLight('#a9b6d2','#484052',.52);scene.add(ambient);
-  const fill=new T.DirectionalLight('#bdafc3',.39);fill.position.set(-4,8,15);scene.add(fill);
+  const fill=new T.DirectionalLight('#657dff',.39);fill.position.set(-4,8,15);scene.add(fill);
   const moon=new T.DirectionalLight('#97b4ed',1.05);scene.add(moon,moon.target);
   moon.castShadow=true;Object.assign(moon.shadow.camera,{left:-17,right:17,top:17,bottom:-17});moon.shadow.mapSize.set(1024,1024);moon.shadow.normalBias=.04;
-  const lamp=new T.PointLight('#ffbd78',18,6.5,2),aura=new T.PointLight('#c18dab',4,4,2),portal=new T.PointLight('#ffbe84',12,6,2);scene.add(lamp,aura,portal);
+  const lamp=new T.PointLight('#ff7950',18,6.5,2),aura=new T.PointLight('#ce254d',4,4,2),portal=new T.PointLight('#ffbe84',12,6,2);scene.add(lamp,aura,portal);
   const sound=soundtrack(),chime=(...args)=>sound.tone(...args);
   let prints=[],printAt=0,stepSide=1;
-  let index=0,roomNumber=1,upcoming,remainingThemes=[],level,world,room,hero,ghost,pickups,theme;
+  let index=0,roomNumber=1,upcoming,remainingThemes=[],level,world,room,hero,ghost,twin,pickups,theme;
   const pathDots=group(scene);
   const motes=new T.BufferGeometry(),dustCount=95,dust=new Float32Array(dustCount*3);
   for(let i=0;i<dustCount;i++){dust[i*3]=Math.sin(i*4.19)*.5+.5;dust[i*3+1]=.3+(i%9)*.13;dust[i*3+2]=Math.cos(i*2.57)*.5+.5;}
@@ -38,7 +38,7 @@ function boot(){
   function loadLevel(i){
     if(world){scene.remove(world);disposeTree(world);}
     index=i;level=makeLevel(i);theme=level.theme;world=group(scene);
-    room=buildRoom(world,level);hero=makePerson(world,false,theme);ghost=makePerson(world,true,theme);pickups=level.tokens.map(t=>makeToken(world,t));
+    room=buildRoom(world,level);hero=makePerson(world,false,theme);ghost=makePerson(world,true,theme);pickups=level.tokens.map(t=>makeToken(world,t)); twin=(roomNumber===2||(roomNumber>2&&Math.random()<.03))?makePerson(world,true,{...theme,id:'chapel',veil:'#a92e47',accent:'#9a2946',twin:true}):null;
     prints=Array.from({length:12},()=>{
       const mark=new T.Mesh(new T.CircleGeometry(.14,12),new T.MeshBasicMaterial({color:theme.id==='lagoon'?'#90c6cb':'#bc94a1',transparent:true,depthWrite:false}));
       mark.rotation.x=-Math.PI/2;mark.scale.set(.56,1,1);mark.visible=false;world.add(mark);return mark;});
@@ -62,11 +62,11 @@ function boot(){
   function card(title,story,task,action,over){$('heading').textContent=title;$('story').textContent=story;$('task').textContent=task;$('action').textContent=action+' →';$('eyebrow').textContent=over;$('status').hidden=true;overlay(true);}
   function reset(){
     elapsed=0;path=[];held.clear();showPath();collected.clear();room.hinge.rotation.y=0;
-    resetActor(hero,level.start);resetActor(ghost,level.altar);pickups.forEach(p=>{p.root.visible=p.halo.visible=true;});document.querySelectorAll('.tokens span').forEach(el=>el.classList.remove('found'));
+    resetActor(hero,level.start);resetActor(ghost,level.altar);if(twin){let p=level.altar,best=-1;for(let z=1;z<level.d-1;z++)for(let x=1;x<level.w-1;x++){if(!level.open(x,z))continue;const d=Math.min(Math.abs(x-level.start.x)+Math.abs(z-level.start.z),Math.abs(x-level.altar.x)+Math.abs(z-level.altar.z));if(d>best){best=d;p={x,z};}}resetActor(twin,p);}pickups.forEach(p=>{p.root.visible=p.halo.visible=true;});document.querySelectorAll('.tokens span').forEach(el=>el.classList.remove('found'));
     sound.reset();$('game').classList.remove('near','urgent');$('scare').hidden=true;$('clock').textContent=formatTime(theme.seconds);last=performance.now();
   }
   function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-  function startGame(){$('startChoice').hidden=true;sound.start();mode='play';last=performance.now();overlay(false);message(theme.line,3.4);canvas.focus();}
+  function startGame(){$('startChoice').hidden=true;sound.start();mode='play';last=performance.now();overlay(false);message(twin?'两位新娘正在等待你……':theme.line,3.4);canvas.focus();}
   function pause(){if(mode!=='play')return;mode='paused';sound.pause();held.clear();card('钟声暂歇','你屏住呼吸，婚房安静下来。','继续后，倒计时和追逐会从原处恢复。','继续逃脱','暂停');}
   function resume(){sound.start();mode='play';last=performance.now();overlay(false);message('继续寻找出口。',1.3);}
   function finish(result){mode=result;held.clear();path=[];showPath();$('game').classList.remove('near');
@@ -87,7 +87,7 @@ function boot(){
     startGame();};
   $('pause').onclick=pause;
   function arrive(){
-    level.tokens.forEach((t,i)=>{if(same(hero.cell,t)&&!collected.has(i)){collected.add(i);pickups[i].halo.visible=pickups[i].root.visible=false;document.querySelectorAll('.tokens span')[i].classList.add('found');chime(530+i*110,.65);message(collected.size===3?'锁开了！她在加速，快去后墙亮着灯的门。':'收好'+t.name+' · '+collected.size+'/3');}});
+    level.tokens.forEach((t,i)=>{if(same(hero.cell,t)&&!collected.has(i)){collected.add(i);pickups[i].halo.visible=pickups[i].root.visible=false;document.querySelectorAll('.tokens span')[i].classList.add('found');chime(530+i*110,.65);message(collected.size===3?'锁开了！灯光失控了，快去后墙亮着灯的门。':'收好'+t.name+' · '+collected.size+'/3');}});
     if(same(hero.cell,level.door)){if(collected.size===3)finish('win');else message('门闩上还有 '+(3-collected.size)+' 处空位。');}
   }
   function walk(a,dt,speed,choose,onArrival){
@@ -119,25 +119,25 @@ function boot(){
     if(prev<theme.wake&&elapsed>=theme.wake){message(theme.bride+'醒了。',2.5);chime(156,.8);}
     const motion=Math.min(dt,.08);
     walk(hero,motion,4.7,heroNext,arrive);if(mode!=='play')return;
-    if(elapsed>=theme.wake)walk(ghost,motion,theme.speed+(collected.size===3?.32:0)+(theme.seconds-elapsed<20?.27:0),  ()=>level.route(ghost.cell,hero.dest||hero.cell)[0],()=>{
+    if(elapsed>=Math.max(theme.wake,roomNumber===2?5:0))walk(ghost,motion,(roomNumber===2?theme.speed*.75:theme.speed+(collected.size===3?.32:0)+(theme.seconds-elapsed<20?.27:0)),  ()=>level.route(ghost.cell,hero.dest||hero.cell)[0],()=>{
       const mark=prints[printAt++%prints.length],r=ghost.body.rotation.y;
       mark.position.set(ghost.cell.x+.12*stepSide*Math.cos(r),.054,ghost.cell.z-.12*stepSide*Math.sin(r));
       mark.rotation.z=-r;stepSide*=-1;mark.userData.born=elapsed;mark.visible=true;
     });
     for(const mark of prints)if(mark.visible){const age=elapsed-mark.userData.born;mark.material.opacity=Math.max(0,.48-age*.18);mark.visible=age<2.67;}
-    const gap=ghost.root.position.distanceTo(hero.root.position);
-    if(elapsed>=theme.wake&&gap<.55){finish('caught');return;}
+    const wake2=Math.max(8,theme.wake+3);if(twin&&elapsed>=wake2){walk(twin,motion,theme.speed*(roomNumber===2?.60:.85),()=>{const route=level.route(twin.cell,hero.dest||hero.cell);if(roomNumber!==2||((Math.floor(elapsed/2)%3)!==0&&route.length<=10))return route[0];const options=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,z])=>({x:twin.cell.x+x,z:twin.cell.z+z})).filter(p=>level.open(p.x,p.z)&&!same(p,ghost.cell));return options[Math.floor(Math.random()*options.length)];});}const twinGap=twin&&elapsed>=wake2?twin.root.position.distanceTo(hero.root.position):Infinity;const gap=Math.min(ghost.root.position.distanceTo(hero.root.position),twinGap);
+    if(elapsed>=theme.wake&&gap<(roomNumber===2?.43:.55)){finish('caught');return;}
     const near=elapsed>=theme.wake&&gap<3.2;$('game').classList.toggle('near',near);
     if(elapsed>=noticeUntil)$('status').hidden=true;
     const left=Math.ceil(theme.seconds-elapsed);$('clock').textContent=formatTime(left);
-    $('game').classList.toggle('urgent',left<=15);sound.tick(elapsed,index,near,left);
+    $('game').classList.toggle('urgent',left<=15);sound.tick(elapsed,index,near,left,collected.size,twinGap);
   }
   function frame(now){const dt=Math.max(0,(now-last)/1000);last=now;if(mode==='play')update(dt);else if(mode==='scare'){scareTime+=Math.min(dt,.2);if(scareTime>=2.35)endScare();}
     if(mode!=='paused'){anim+=Math.min(.06,dt);room.flames.forEach((f,i)=>f.scale.y=.13*(1+.12*Math.sin(anim*7+i)));
-      ghost.body.position.y=.07+.054*Math.sin(anim*2.2);hero.body.position.y=hero.dest?.065*Math.sin(hero.progress*Math.PI):0;
+      ghost.body.position.y=.045+.035*Math.sin(anim*3.2);ghost.body.rotation.z=.045*Math.sin(anim*2.1);if(twin){twin.body.position.y=.04+.035*Math.sin(anim*3.6);twin.body.rotation.z=.07*Math.sin(anim*1.8);}hero.body.position.y=hero.dest?.065*Math.sin(hero.progress*Math.PI):0;
       pickups.forEach((p,i)=>{p.root.rotation.y=anim*1.25+i;p.root.position.y=.51+.09*Math.sin(anim*2+i);p.halo.scale.setScalar(1+.11*Math.sin(anim*3+i));});
       if(collected.size===3)room.hinge.rotation.y=Math.max(-1.45,room.hinge.rotation.y-Math.min(.06,dt)*3.3);
-    }lamp.position.copy(hero.root.position);lamp.position.y=1.40;lamp.position.z+=.25;lamp.intensity=12+Math.sin(anim*5)*.58;
+    }lamp.position.copy(hero.root.position);lamp.position.y=1.40;lamp.position.z+=.25;const distance=hero.root.position.distanceTo(portal.position);const danger=collected.size<2?0:collected.size===2?.5:Math.min(1,.65+3/Math.max(3,distance));const flicker=mode==='play'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&danger>0?(Math.sin(anim*4.7+Math.sin(anim*1.3)*2)>.55?1-danger*.55:1):1;lamp.intensity=(12+Math.sin(anim*3)*.58)*flicker;ambient.intensity=.52*flicker;fill.intensity=.39*flicker;moon.intensity=1.05*flicker;
     const points=motes.attributes.position;
     for(let i=0;i<dustCount;i++){const k=i*3;points.setXYZ(i,dust[k]*(level.w-1)+.20*Math.sin(anim*.34+i),dust[k+1]+Math.sin(anim*.75+i)*.14,dust[k+2]*(level.d-1)+.13*Math.cos(anim*.32+i));}
     points.needsUpdate=true;
