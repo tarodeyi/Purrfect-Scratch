@@ -46,5 +46,24 @@ export function paintPortrait(canvas,t){
     shape('#d2ccba',()=>{c.moveTo(250,239);c.quadraticCurveTo(395,171,550,235);c.lineTo(539,264);c.quadraticCurveTo(406,208,260,275);},'#998f87',2);
     for(const s of [-1,1]){c.save();c.translate(400,0);c.scale(s,1);shape('#cfc9bc',()=>{c.moveTo(90,483);c.lineTo(129,513);c.lineTo(-41,678);c.lineTo(-62,673);},'#9c6865',3);c.restore();}
   }
+  // Glossy articulated doll face; original design, not a licensed character.
+  const rim=c.createRadialGradient(360,235,20,400,330,190);
+  rim.addColorStop(0,'#f4ddc8');rim.addColorStop(.48,'#bba39c');rim.addColorStop(.8,'#77586e');rim.addColorStop(1,'#2d2033');
+  oval(400,326,138,161,rim);
+  for(const side of [-1,1]){
+    const x=400+side*55;
+    oval(x,301,49,51,'#281923');oval(x,301,38,39,'#82747a');
+    const glass=c.createRadialGradient(x-10,287,3,x,301,34);
+    glass.addColorStop(0,'#fff8da');glass.addColorStop(.56,silk?'#d28163':'#c6d9ec');glass.addColorStop(1,'#6c728e');
+    oval(x,301,29,31,glass);oval(x+side*3,303,15,19,silk?'#5d151a':'#25476a');
+    oval(x+side*3,303,8,12,'#09060d');oval(x-8,289,5,5,'#fff8dc');
+    oval(400+side*91,366,29,20,'#96515d');
+    line('#54404d',3,()=>{c.moveTo(400+side*125,344);c.quadraticCurveTo(400+side*107,399,400+side*80,420);});
+    oval(400+side*134,344,8,10,'#6b6570');
+  }
+  oval(400,356,20,16,'#c6a3a0');oval(400,403,64,24,'#291720');
+  for(let j=-3;j<=3;j++)shape('#d9c7ad',()=>{c.rect(400+j*15-6,387,12,13);},'#89726c',1);
+  line('#635060',3,()=>{c.moveTo(335,422);c.quadraticCurveTo(400,465,465,422);});
+  const red=c.createLinearGradient(550,0,400,0);red.addColorStop(0,'#e94a3028');red.addColorStop(1,'#e94a3000');c.fillStyle=red;c.fillRect(400,0,400,680);
   const shade=c.createLinearGradient(0,470,0,680);shade.addColorStop(0,'#0b0a1100');shade.addColorStop(1,'#0b0a11');c.fillStyle=shade;c.fillRect(0,465,800,215);
 }
